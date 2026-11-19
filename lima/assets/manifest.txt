@@ -28,6 +28,7 @@ mise-tools.txt inside_deps/mise-tools.txt project
 brew-packages.txt inside_deps/brew-packages.txt project
 npm-packages.txt inside_deps/npm-packages.txt project
 rv-ruby-versions.txt inside_deps/rv-ruby-versions.txt project
+rv-ruby-install.sh inside_deps/rv-ruby-install.sh project
 ruby-build-versions.txt inside_deps/ruby-build-versions.txt project
 install-agents.sh inside_deps/install-agents.sh project
 _antigravity.sh inside_deps/_antigravity.sh project

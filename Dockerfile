@@ -25,6 +25,7 @@ COPY inside_deps/workspace.sh \
      inside_deps/brew-packages.txt \
      inside_deps/npm-packages.txt \
      inside_deps/rv-ruby-versions.txt \
+     inside_deps/rv-ruby-install.sh \
      inside_deps/ruby-build-versions.txt \
      inside_deps/_brew.sh \
      inside_deps/_mise.sh \
@@ -35,9 +36,13 @@ COPY inside_deps/workspace.sh \
 # Homebrew always installs under /home/linuxbrew/.linuxbrew. Keep the expensive
 # user-space toolchain recipe shared with the Lima VM. BuildKit does not expose
 # the container markers that Homebrew uses to permit installation as root.
+# The optional github_token secret lets rv-ruby-install.sh fetch Rubies that
+# rv-ruby has built but not yet released.
 ENV BASH_ENV="/workspace/.bash_profile"
 USER ai-build
-RUN bash /tmp/ai-build/workspace.sh \
+RUN --mount=type=secret,id=github_token,mode=0444 \
+    GH_TOKEN=$(cat /run/secrets/github_token 2>/dev/null || true) \
+    bash /tmp/ai-build/workspace.sh \
       /tmp/ai-build \
       /tmp/ai-build/mise-tools.txt \
       /tmp/ai-build/brew-packages.txt \

@@ -48,9 +48,7 @@ mapfile -t npm_packages < "$npm_packages_file"
 bash -c 'npm install --global "$@"' _ "${npm_packages[@]}"
 bash -c 'node --version && npm --version'
 
-while IFS= read -r version; do
-  bash -c 'rv ruby install "$1"' _ "$version"
-done < "$rv_ruby_versions_file"
+bash "$installers_dir/rv-ruby-install.sh" "$rv_ruby_versions_file"
 bash -c 'rv run ruby --yjit --version && rv run bundle --version'
 
 git clone --branch do-no-set-gem-home https://github.com/eregon/chruby.git "$HOME/chruby"

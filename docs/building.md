@@ -76,6 +76,27 @@ bin/setup-vm
 See [virtual machines](virtual-machines.md) for backend requirements and
 lifecycle, and [local models](local-models.md) for GPU setup.
 
+## Unreleased rv Rubies
+
+rv only installs Rubies from the latest
+[spinel-coop/rv-ruby](https://github.com/spinel-coop/rv-ruby) release. To use a
+version that has been built but not yet released, add the ID of the rv-ruby
+Actions run that built it to `inside_deps/rv-ruby-versions.txt`:
+
+```text
+4.0.10 44427087743
+```
+
+The release is always tried first; the run's artifact is only downloaded,
+checked against its digest, and installed when rv cannot find the version.
+Remove the run ID once the release is out.
+
+Downloading artifacts requires a GitHub token. `./build_image` passes
+`GH_TOKEN` as a build secret, and the publishing workflow passes its
+`GITHUB_TOKEN`. Without a token, such as in `./build_vm`, unreleased versions
+are skipped with a warning. The Claude cloud setup only lists released
+versions.
+
 Provisioning changes must cover the container, both VM backends, and
 [Claude cloud setup](cloud-setup.md). See [AGENTS.md](../AGENTS.md) for the
 provisioning checks and cache revision rule.

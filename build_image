@@ -69,5 +69,7 @@ done
 set -x
 set -- build
 [ "$FORCE" -eq 1 ] && set -- "$@" --no-cache --pull
+# Lets the build install Rubies rv-ruby has built but not yet released.
+[ -n "${GH_TOKEN:-}" ] && set -- "$@" --secret id=github_token,env=GH_TOKEN
 set -- "$@" "$REPO_DIR" --tag ai:latest
 podman "$@"
