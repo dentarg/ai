@@ -1,3 +1,4 @@
 ast-grep
+awscli
 hashicorp/tap/terraform
 toxiproxy

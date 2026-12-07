@@ -135,6 +135,7 @@ limactl shell --workdir /workspace "$BASE_NAME" bash -lc '
   terraform version
   toxiproxy-server --version
   toxiproxy-cli --version
+  aws --version
   xcodebuild -version
   xcrun --sdk macosx --show-sdk-path
   xcrun --sdk iphoneos --show-sdk-path

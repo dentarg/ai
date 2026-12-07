@@ -195,6 +195,7 @@ limactl shell "$BASE_NAME" sudo env AI_VM_GPU="$GPU" \
     command -v terraform
     command -v toxiproxy-server
     command -v toxiproxy-cli
+    command -v aws
     command -v model-download
     test -s /workspace/.bashrc
     test -s /usr/local/bin/cx

@@ -104,6 +104,7 @@ grep -Fx 'poppler-utils' "$archive_dir/ubuntu-packages.txt" >/dev/null
 grep -Fx 'tesseract-ocr' "$archive_dir/ubuntu-packages.txt" >/dev/null
 grep -Fx 'hashicorp/tap/terraform' "$archive_dir/brew-packages.txt" >/dev/null
 grep -Fx 'toxiproxy' "$archive_dir/brew-packages.txt" >/dev/null
+grep -Fx 'awscli' "$archive_dir/brew-packages.txt" >/dev/null
 grep -F 'systemctl disable docker.service' "$archive_dir/provision.sh" >/dev/null
 grep -F 'systemctl enable --now docker.socket' "$archive_dir/provision.sh" >/dev/null
 while read -r destination source archive; do
@@ -150,6 +151,7 @@ grep -F 'command -v tailcat' "$log" >/dev/null
 grep -F 'command -v terraform' "$log" >/dev/null
 grep -F 'command -v toxiproxy-server' "$log" >/dev/null
 grep -F 'command -v toxiproxy-cli' "$log" >/dev/null
+grep -F 'command -v aws' "$log" >/dev/null
 grep -F 'command -v model-download' "$log" >/dev/null
 grep -F 'command -v llama-cli' "$log" >/dev/null
 grep -F 'command -v llama-server' "$log" >/dev/null

@@ -63,6 +63,7 @@ grep -F 'rabbitmqctl version' "$MACOS_TEST_LOG" >/dev/null
 grep -F 'terraform version' "$MACOS_TEST_LOG" >/dev/null
 grep -F 'toxiproxy-server --version' "$MACOS_TEST_LOG" >/dev/null
 grep -F 'toxiproxy-cli --version' "$MACOS_TEST_LOG" >/dev/null
+grep -F 'aws --version' "$MACOS_TEST_LOG" >/dev/null
 grep -F '<ai-base-macos:/tmp/ai-xcode.tar>' "$MACOS_TEST_LOG" >/dev/null
 grep -F 'hide-display <-l JavaScript - /tmp/test-macos-vm/ha.pid>' "$MACOS_TEST_LOG" >/dev/null
 tar -tzf "$MACOS_TEST_ARCHIVE" | grep -Fx 'lima/macos/provision.sh' >/dev/null

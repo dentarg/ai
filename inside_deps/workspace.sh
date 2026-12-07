@@ -43,6 +43,7 @@ bash -c 'ast-grep --version'
 bash -c 'terraform version'
 bash -c 'toxiproxy-server --version'
 bash -c 'toxiproxy-cli --version'
+bash -c 'aws --version'
 
 mapfile -t npm_packages < "$npm_packages_file"
 bash -c 'npm install --global "$@"' _ "${npm_packages[@]}"
