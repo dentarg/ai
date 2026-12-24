@@ -140,4 +140,27 @@ if (main alpha --fork) >"$tmpdir/fork-error" 2>&1; then
 fi
 grep -F -- '--fork requires --resume' "$tmpdir/fork-error" >/dev/null
 
+teleport_link=https://claude.ai/code/session_01Example
+for teleport_args in '--teleport' "--teleport ${teleport_link}" \
+  '--teleport=session_01Example'; do
+  read -r -a arguments <<< "$teleport_args"
+  HOME="$home_dir" HISTORY_ROOT="${tmpdir}/launch-history" \
+  SETTINGS_ROOT="$settings_root" CLAUDE_SETTINGS_FILE="$base_settings" \
+  CLAUDE_TEST_SETTINGS="$captured_settings" CLAUDE_TEST_ARGS="$captured_args" \
+  PLUGIN_ROOT="${tmpdir}/plugins" PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
+  PATH="${fake_bin}:$PATH" \
+    bash "$SCRIPT_DIR/claude.sh" "${arguments[@]}" alpha
+  teleport_id=${teleport_args#--teleport}
+  teleport_id=${teleport_id#[ =]}
+  expected_args=(--dangerously-skip-permissions --teleport)
+  [[ -n "$teleport_id" ]] && expected_args+=("$teleport_id")
+  diff -u <(printf '%s\n' "${expected_args[@]}") "$captured_args"
+done
+if (main alpha --teleport --resume "$session_id") >"$tmpdir/teleport-error" 2>&1; then
+  echo 'at=fatal msg="Claude accepted --teleport with --resume"' >&2
+  exit 1
+fi
+grep -F -- '--teleport cannot be combined with --resume' \
+  "$tmpdir/teleport-error" >/dev/null
+
 echo 'at=info msg="claude resume lookup tests passed"'
