@@ -1,13 +1,13 @@
 ---
-name: jactionlint
-description: Validate GitHub Actions workflows with jactionlint when creating, editing, or reviewing workflow YAML or composite actions.
+name: arbitre
+description: Validate GitHub Actions workflows with arbitre when creating, editing, or reviewing workflow YAML or composite actions.
 ---
 
 # GitHub Actions validation
 
-Run `jactionlint` from the repository root after changing workflows or composite
+Run `arbitre` from the repository root after changing workflows or composite
 actions, or when reviewing them. Pass the relevant file paths for a focused
-check, for example `jactionlint .github/workflows/ci.yml`.
+check, for example `arbitre .github/workflows/ci.yml`.
 
 Respect the repository's existing configuration. Fix findings introduced by
 your changes and report relevant pre-existing findings without expanding the

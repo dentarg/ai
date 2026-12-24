@@ -39,7 +39,7 @@ The Linux image includes the following tools. See
 - Go
 - [Terraform](https://developer.hashicorp.com/terraform)
 - ast-grep
-- [jactionlint](https://github.com/jdx/jactionlint) for GitHub Actions workflow checks (Linux and macOS)
+- [arbitre](https://github.com/jdx/arbitre) (formerly jactionlint) for GitHub Actions workflow checks (Linux and macOS)
 - [fnox](https://fnox.jdx.dev/) — encrypted and remote secret manager
 - tmux
 - SSH (`ssh-keygen`, ...)
@@ -54,7 +54,7 @@ The Linux image includes the following tools. See
 - [rusage](https://justine.lol/rusage/) — better `time(1)`, prints full `getrusage(2)` stats
 - [logcli](https://grafana.com/docs/loki/latest/query/logcli/) — Grafana Loki CLI
 
-Claude Code and Codex receive a shared [jactionlint skill](../skills/jactionlint/SKILL.md)
+Claude Code and Codex receive a shared [arbitre skill](../skills/arbitre/SKILL.md)
 on launch to validate workflow and composite action changes.
 
 ## RabbitMQ

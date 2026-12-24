@@ -14,7 +14,7 @@ set -eu
 printf '%s\n' "$@" > "$TEST_ARGS"
 readlink "$HOME/.gemini" > "$TEST_STATE"
 cmp "$SETTINGS_ROOT/AGENTS.md" "$HOME/.gemini/GEMINI.md"
-cmp "$AI_SKILL_ROOT/jactionlint/SKILL.md" "$HOME/.gemini/config/skills/jactionlint/SKILL.md"
+cmp "$AI_SKILL_ROOT/arbitre/SKILL.md" "$HOME/.gemini/config/skills/arbitre/SKILL.md"
 printf 'Saved conversation\n' > "$HOME/.gemini/antigravity-cli/conversation"
 config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 test "$(readlink "$config_home/antigravity")" = "$(readlink "$HOME/.gemini")/keyring"

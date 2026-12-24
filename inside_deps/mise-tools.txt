@@ -3,4 +3,4 @@ go
 python
 rust
 fnox
-jactionlint
+arbitre

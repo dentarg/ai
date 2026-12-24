@@ -6,7 +6,7 @@ Paste this into the cloud environment's **Setup script** field:
 
 ```bash
 #!/bin/bash
-# provisioning-revision: 2026-12-07-1 (change to refresh the cache)
+# provisioning-revision: 2026-12-24-1 (change to refresh the cache)
 set -euo pipefail
 
 script=$(mktemp)
@@ -20,3 +20,6 @@ bash "$script"
 
 Set **Network access** to **Full** in the Claude Code cloud environment.
 See the [setup script](../tools/claude-cloud-setup.sh) for what it installs.
+
+Unlike the Linux image and Lima VMs, this hosted setup does not install mise,
+Homebrew, or the arbitre GitHub Actions linter.

@@ -71,7 +71,7 @@ mkdir "$tmpdir/extracted"
 tar -xzf "$MACOS_TEST_ARCHIVE" -C "$tmpdir/extracted"
 for asset in lima/assets/claude.sh lima/assets/gitconfig \
   inside_deps/_antigravity.sh versions/antigravity-cli.json tools/antigravity.sh \
-  tools/agent-skills.sh skills/gh-host/SKILL.md skills/jactionlint/SKILL.md; do
+  tools/agent-skills.sh skills/gh-host/SKILL.md skills/arbitre/SKILL.md; do
   test -f "$tmpdir/extracted/$asset"
   test ! -L "$tmpdir/extracted/$asset"
   cmp "$REPO_DIR/$asset" "$tmpdir/extracted/$asset"

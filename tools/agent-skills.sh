@@ -3,7 +3,12 @@
 # Shared by the coding agent launchers.
 configure_host_skills () {
   local skill_home=$1
-  link_image_skill "$skill_home" jactionlint
+  # Retire only the managed link after the jactionlint -> arbitre rename.
+  local old_source="${AI_SKILL_ROOT:-/opt/ai-skills}/jactionlint"
+  if [[ -L "$skill_home/jactionlint" && "$(readlink "$skill_home/jactionlint")" == "$old_source" ]]; then
+    rm -f "$skill_home/jactionlint"
+  fi
+  link_image_skill "$skill_home" arbitre
   local source="${AI_SKILL_ROOT:-/opt/ai-skills}/gh-host"
   local destination="$skill_home/gh-host"
 
