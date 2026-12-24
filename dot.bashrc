@@ -133,7 +133,7 @@ link_dotfiles
 # Unset first so nested shells (and claude's own subshells) don't relaunch;
 # on exit you're left at a normal prompt.
 auto_launch_requested=false
-if [[ -n "${CLAUDE_AUTO_START:-}" || -n "${CLAUDE_PROFILE:-}" || -n "${CLAUDE_RESUME:-}" || -n "${CODEX_AUTO_START:-}" || -n "${CODEX_PROFILE:-}" || -n "${CODEX_RESUME:-}" ]]; then
+if [[ -n "${CLAUDE_AUTO_START:-}" || -n "${CLAUDE_PROFILE:-}" || -n "${CLAUDE_RESUME:-}" || -n "${CLAUDE_TELEPORT:-}" || -n "${CODEX_AUTO_START:-}" || -n "${CODEX_PROFILE:-}" || -n "${CODEX_RESUME:-}" ]]; then
   auto_launch_requested=true
 fi
 if [[ -n "${ANTIGRAVITY_AUTO_START:-}" || -n "${ANTIGRAVITY_PROFILE:-}" || -n "${ANTIGRAVITY_RESUME:-}" ]]; then
@@ -144,6 +144,7 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
    { [[ "${AI_AUTO_LAUNCH:-}" == 1 ]] || [[ "$(tty)" == "$(readlink -f /dev/console)" ]]; }; then
   profile="${CLAUDE_PROFILE:-}"
   resume="${CLAUDE_RESUME:-}"
+  teleport="${CLAUDE_TELEPORT:-}"
   codex_auto_start="${CODEX_AUTO_START:-}"
   codex_profile="${CODEX_PROFILE:-}"
   codex_resume="${CODEX_RESUME:-}"
@@ -151,7 +152,7 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
   antigravity_profile="${ANTIGRAVITY_PROFILE:-}"
   antigravity_resume="${ANTIGRAVITY_RESUME:-}"
   fork_session="${AI_FORK_SESSION:-}"
-  unset AI_AUTO_LAUNCH CLAUDE_AUTO_START CLAUDE_PROFILE CLAUDE_RESUME CODEX_AUTO_START CODEX_PROFILE CODEX_RESUME AI_FORK_SESSION
+  unset AI_AUTO_LAUNCH CLAUDE_AUTO_START CLAUDE_PROFILE CLAUDE_RESUME CLAUDE_TELEPORT CODEX_AUTO_START CODEX_PROFILE CODEX_RESUME AI_FORK_SESSION
   unset ANTIGRAVITY_AUTO_START ANTIGRAVITY_PROFILE ANTIGRAVITY_RESUME
 
   if [[ -n "$antigravity_auto_start" || -n "$antigravity_profile" || -n "$antigravity_resume" ]]; then
@@ -172,6 +173,11 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
     [[ -n "$profile" ]] && c_args+=("$profile")
     [[ -n "$resume" ]] && c_args+=(--resume "$resume")
     [[ "$fork_session" == 1 ]] && c_args+=(--fork)
+    if [[ "$teleport" == 1 ]]; then
+      c_args+=(--teleport)
+    elif [[ -n "$teleport" ]]; then
+      c_args+=("--teleport=$teleport")
+    fi
     c "${c_args[@]}"
   fi
 fi

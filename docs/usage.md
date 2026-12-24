@@ -42,6 +42,22 @@ for normal resumes, including the saved Codex configuration profile. Forked
 transcripts are stored in the original session home. The option works with
 Podman and both Linux and macOS VMs and requires an explicit `--resume` ID.
 
+## Teleport a web session
+
+```shell
+bin/ai c work --teleport
+bin/ai c work --teleport https://claude.ai/code/session_01...
+bin/ai c work --teleport=session_01...
+```
+
+`--teleport` continues a Claude Code on the web session locally by passing
+`claude --teleport [<id>]`. Without an ID or link Claude lists the account's
+web sessions to pick from. A bare word after `--teleport` is only taken as
+the ID when it starts with `session_` or `https://`, so profile names stay
+unambiguous; otherwise use `--teleport=<id>`. Teleporting needs a claude.ai
+login profile and a clean checkout of the session's repository in `/app`.
+It starts a new session home and cannot be combined with `--resume`.
+
 ## Port forwarding
 
 ```shell
@@ -83,6 +99,7 @@ c work                         # start Claude and services
 c --apikey sk-ant-...
 c --resume <session-id>
 c --resume <session-id> --fork
+c work --teleport
 cx work
 cx --resume <session-id>
 cx --resume <session-id> --fork

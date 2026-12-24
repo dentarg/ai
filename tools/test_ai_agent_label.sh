@@ -119,6 +119,28 @@ for selector in c claude cx codex g antigravity; do
   grep -Fx 'AI_FORK_SESSION=1' "$PODMAN_ARGS_FILE" >/dev/null
 done
 
+# Teleport takes an optional id or link and is Claude-only.
+assert_teleport () {
+  local expected=$1
+  shift
+  HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
+    "$REPO_DIR/bin/ai" c "$@" alpha >/dev/null
+  grep -Fx "CLAUDE_TELEPORT=${expected}" "$PODMAN_ARGS_FILE" >/dev/null
+  grep -Fx 'CLAUDE_PROFILE=alpha' "$PODMAN_ARGS_FILE" >/dev/null
+}
+teleport_link=https://claude.ai/code/session_01Example
+assert_teleport 1 --teleport
+assert_teleport session_01Example --teleport=session_01Example
+assert_teleport "$teleport_link" --teleport "$teleport_link"
+for arguments in 'cx --teleport' 'c --teleport --resume session-id'; do
+  # shellcheck disable=SC2086
+  if HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
+    "$REPO_DIR/bin/ai" $arguments >/dev/null 2>&1; then
+    echo "at=fatal msg=\"ai accepted invalid teleport\" args=\"${arguments}\"" >&2
+    exit 1
+  fi
+done
+
 # Shell-only launches create a new container without auto-starting an agent.
 for arguments in '' '--ports 9999'; do
   # Split the option string into arguments; an empty string passes none.
@@ -183,7 +205,18 @@ for agent in CLAUDE CODEX; do
   printf '%s\n' --resume session-id --fork > "$tmpdir/expected-args"
   diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
 done
-printf 'claude\ncodex\nantigravity\nclaude\ncodex\n' > "$tmpdir/expected-calls"
+for teleport in 1 session_01Example; do
+  # shellcheck disable=SC2016 # The expression expands in the child shell.
+  env AI_AUTO_LAUNCH=1 CLAUDE_AUTO_START=1 CLAUDE_TELEPORT="$teleport" \
+    bash --noprofile --rcfile "$tmpdir/bashrc" -ic \
+    'test -z "${CLAUDE_TELEPORT:-}" && source "$1"' \
+    bash "$tmpdir/bashrc" >"$tmpdir/shell-output" 2>&1
+  expected=--teleport
+  [[ "$teleport" == 1 ]] || expected="--teleport=${teleport}"
+  printf '%s\n' "$expected" > "$tmpdir/expected-args"
+  diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
+done
+printf 'claude\ncodex\nantigravity\nclaude\ncodex\nclaude\nclaude\n' > "$tmpdir/expected-calls"
 diff -u "$tmpdir/expected-calls" "$AGENT_CALLS_FILE"
 
 echo 'at=info msg="ai agent label tests passed"'

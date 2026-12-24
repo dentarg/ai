@@ -41,6 +41,9 @@ Options:
   -r, --resume <id>   Resume a prior session with the selected agent
       --fork          Start a new session from --resume <id>
       --fork-session  Alias for --fork (Claude spelling)
+      --teleport[=<id>]
+                       Continue a claude.ai web session in Claude Code;
+                       <id> is a session ID or link, omit it to pick one
       --ports <list>  Publish comma-separated PORT or HOST:CONTAINER ports
       --udp-ports <list>
                        Publish comma-separated UDP PORT or HOST:CONTAINER ports
@@ -112,6 +115,9 @@ is_true() {
 #   g|antigravity [profile] launch Antigravity CLI with an optional profile.
 #   -r, --resume <id>    resume a prior session with the selected agent.
 #   --fork               fork the resumed session with a new session ID.
+#   --teleport[=<id>]    continue a claude.ai web session; passed to
+#                        `c --teleport`. A following session_* or https:// word
+#                        is taken as <id>; without one Claude shows a picker.
 #   --ports <list>       extra ports to publish, comma-separated. Each entry is
 #                        "PORT" (host==container) or "SRC:DST" (host:container).
 #   --udp-ports <list>   extra UDP ports to publish, with the same syntax as
@@ -137,6 +143,7 @@ CODEX_PROFILE=""
 ANTIGRAVITY_PROFILE=""
 RESUME=""
 FORK_SESSION=0
+TELEPORT=""
 PORTS=""
 UDP_PORTS=""
 CODEX_AUTO_START=""
@@ -178,6 +185,16 @@ while [ $# -gt 0 ]; do
       ;;
     --fork|--fork-session)
       FORK_SESSION=1
+      ;;
+    --teleport)
+      # 1 asks Claude for its session picker; ids and links replace it.
+      TELEPORT=1
+      case "${2:-}" in
+        session_*|https://*) shift; TELEPORT=$1 ;;
+      esac
+      ;;
+    --teleport=*)
+      TELEPORT=${1#--teleport=}
       ;;
     --ports)
       shift
@@ -281,6 +298,16 @@ fi
 
 if [ "$FORK_SESSION" -eq 1 ] && [ "$AGENT" = antigravity ]; then
   echo 'at=fatal msg="Antigravity CLI supports forking with /fork inside a session"' >&2
+  exit 1
+fi
+
+if [ -n "$TELEPORT" ] && [ "$AGENT" != claude ]; then
+  echo 'at=fatal msg="--teleport requires c or claude"' >&2
+  exit 1
+fi
+
+if [ -n "$TELEPORT" ] && [ -n "$RESUME" ]; then
+  echo 'at=fatal msg="--teleport cannot be combined with --resume"' >&2
   exit 1
 fi
 
@@ -1148,6 +1175,7 @@ run_lima_vm() {
     fi
   fi
   [ "$FORK_SESSION" -eq 1 ] && set -- "$@" AI_FORK_SESSION=1
+  [ -n "$TELEPORT" ] && set -- "$@" CLAUDE_TELEPORT="$TELEPORT"
   if [ "$AGENT" = codex ]; then
     set -- "$@" CODEX_AUTO_START=1
   elif [ "$AGENT" = claude ]; then
@@ -1230,6 +1258,9 @@ if [ -n "$GITHUB_SESSION_DIR" ]; then
 fi
 if [ "$FORK_SESSION" -eq 1 ]; then
   set -- "$@" --env AI_FORK_SESSION=1
+fi
+if [ -n "$TELEPORT" ]; then
+  set -- "$@" --env CLAUDE_TELEPORT="$TELEPORT"
 fi
 
 print_port_urls "$primary_host_port"

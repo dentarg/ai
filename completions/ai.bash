@@ -32,7 +32,7 @@ _ai_complete() {
 
   case "$COMP_CWORD" in
     1)
-      values="profile models session completion c claude cx codex g antigravity --resume --fork --fork-session --ports --udp-ports --vm
+      values="profile models session completion c claude cx codex g antigravity --resume --fork --fork-session --teleport --ports --udp-ports --vm
         --keep-vm --gpu --nested-virt --cpus --memory --github --1password
         --host-browser --remote --fast --help
         $(_ai_browser_profile_options) $(_ai_github_profile_options)"
@@ -47,7 +47,7 @@ _ai_complete() {
           values="$("$command" profile list 2>/dev/null | awk 'NR > 1 {print $1}')
             --resume --fork --vm --keep-vm --gpu --nested-virt --cpus --memory
             --ports --udp-ports --github --1password --host-browser --help"
-          case "$first" in c|claude) values="$values --remote --fast --fork-session" ;; esac
+          case "$first" in c|claude) values="$values --remote --fast --fork-session --teleport" ;; esac
           values="$values $(_ai_browser_profile_options) $(_ai_github_profile_options)"
           ;;
         g|antigravity)

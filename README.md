@@ -58,6 +58,7 @@ the disposable environment; `--keep-vm` retains a VM for inspection.
 | `ai c work` / `ai cx work` / `ai g work` | Launch an agent with a profile |
 | `ai cx --resume <id>` | Resume a saved session |
 | `ai cx --resume <id> --fork` | Fork a saved conversation |
+| `ai c work --teleport` | Continue a Claude web session locally |
 | `ai c work --ports 3000` | Expose an application port |
 | `ai c work --vm` | Use a Linux VM |
 | `ai c work --macos` | Use a macOS VM |
