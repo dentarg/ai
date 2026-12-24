@@ -10,4 +10,4 @@
 # claude/plugins.blocklist. Plugins sourced from another repo are skipped —
 # vendor them by adding that repo here as its own marketplace.
 
-84codes  https://github.com/84codes/claude-plugins.git  d53b78057d53c79bebd7aecca24e4e9be920abf1
+84codes  https://github.com/84codes/claude-plugins.git  d3a24acd5e1721aefc41114a9dc423df8b36a352
