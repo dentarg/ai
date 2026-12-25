@@ -44,6 +44,8 @@ Options:
       --teleport[=<id>]
                        Continue a claude.ai web session in Claude Code;
                        <id> is a session ID or link, omit it to pick one
+      --model <model> Use <model> for this Claude session instead of the
+                       profile's
       --ports <list>  Publish comma-separated PORT or HOST:CONTAINER ports
       --udp-ports <list>
                        Publish comma-separated UDP PORT or HOST:CONTAINER ports
@@ -118,6 +120,7 @@ is_true() {
 #   --teleport[=<id>]    continue a claude.ai web session; passed to
 #                        `c --teleport`. A following session_* or https:// word
 #                        is taken as <id>; without one Claude shows a picker.
+#   --model <model>      override the profile's model; passed to `c --model`.
 #   --ports <list>       extra ports to publish, comma-separated. Each entry is
 #                        "PORT" (host==container) or "SRC:DST" (host:container).
 #   --udp-ports <list>   extra UDP ports to publish, with the same syntax as
@@ -144,6 +147,7 @@ ANTIGRAVITY_PROFILE=""
 RESUME=""
 FORK_SESSION=0
 TELEPORT=""
+MODEL=""
 PORTS=""
 UDP_PORTS=""
 CODEX_AUTO_START=""
@@ -195,6 +199,14 @@ while [ $# -gt 0 ]; do
       ;;
     --teleport=*)
       TELEPORT=${1#--teleport=}
+      ;;
+    --model)
+      shift
+      [ $# -gt 0 ] || { echo "at=fatal msg=\"--model requires a model\"" >&2; exit 1; }
+      MODEL=$1
+      ;;
+    --model=*)
+      MODEL=${1#--model=}
       ;;
     --ports)
       shift
@@ -303,6 +315,11 @@ fi
 
 if [ -n "$TELEPORT" ] && [ "$AGENT" != claude ]; then
   echo 'at=fatal msg="--teleport requires c or claude"' >&2
+  exit 1
+fi
+
+if [ -n "$MODEL" ] && [ "$AGENT" != claude ]; then
+  echo 'at=fatal msg="--model requires c or claude"' >&2
   exit 1
 fi
 
@@ -1176,6 +1193,7 @@ run_lima_vm() {
   fi
   [ "$FORK_SESSION" -eq 1 ] && set -- "$@" AI_FORK_SESSION=1
   [ -n "$TELEPORT" ] && set -- "$@" CLAUDE_TELEPORT="$TELEPORT"
+  [ -n "$MODEL" ] && set -- "$@" CLAUDE_MODEL="$MODEL"
   if [ "$AGENT" = codex ]; then
     set -- "$@" CODEX_AUTO_START=1
   elif [ "$AGENT" = claude ]; then
@@ -1261,6 +1279,9 @@ if [ "$FORK_SESSION" -eq 1 ]; then
 fi
 if [ -n "$TELEPORT" ]; then
   set -- "$@" --env CLAUDE_TELEPORT="$TELEPORT"
+fi
+if [ -n "$MODEL" ]; then
+  set -- "$@" --env CLAUDE_MODEL="$MODEL"
 fi
 
 print_port_urls "$primary_host_port"

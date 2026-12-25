@@ -132,7 +132,12 @@ teleport_link=https://claude.ai/code/session_01Example
 assert_teleport 1 --teleport
 assert_teleport session_01Example --teleport=session_01Example
 assert_teleport "$teleport_link" --teleport "$teleport_link"
-for arguments in 'cx --teleport' 'c --teleport --resume session-id'; do
+HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
+  "$REPO_DIR/bin/ai" c alpha --model sonnet >/dev/null
+grep -Fx 'CLAUDE_MODEL=sonnet' "$PODMAN_ARGS_FILE" >/dev/null
+grep -Fx 'CLAUDE_PROFILE=alpha' "$PODMAN_ARGS_FILE" >/dev/null
+for arguments in 'cx --teleport' 'c --teleport --resume session-id' \
+  'cx --model sonnet'; do
   # shellcheck disable=SC2086
   if HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
     "$REPO_DIR/bin/ai" $arguments >/dev/null 2>&1; then
@@ -216,7 +221,14 @@ for teleport in 1 session_01Example; do
   printf '%s\n' "$expected" > "$tmpdir/expected-args"
   diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
 done
-printf 'claude\ncodex\nantigravity\nclaude\ncodex\nclaude\nclaude\n' > "$tmpdir/expected-calls"
+# shellcheck disable=SC2016 # The expression expands in the child shell.
+env AI_AUTO_LAUNCH=1 CLAUDE_AUTO_START=1 CLAUDE_MODEL=sonnet \
+  bash --noprofile --rcfile "$tmpdir/bashrc" -ic \
+  'test -z "${CLAUDE_MODEL:-}" && source "$1"' \
+  bash "$tmpdir/bashrc" >"$tmpdir/shell-output" 2>&1
+printf '%s\n' --model sonnet > "$tmpdir/expected-args"
+diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
+printf 'claude\ncodex\nantigravity\nclaude\ncodex\nclaude\nclaude\nclaude\n' > "$tmpdir/expected-calls"
 diff -u "$tmpdir/expected-calls" "$AGENT_CALLS_FILE"
 
 echo 'at=info msg="ai agent label tests passed"'

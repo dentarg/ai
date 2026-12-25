@@ -46,6 +46,7 @@ Podman and both Linux and macOS VMs and requires an explicit `--resume` ID.
 
 ```shell
 bin/ai c work --teleport
+c work --model sonnet
 bin/ai c work --teleport https://claude.ai/code/session_01...
 bin/ai c work --teleport=session_01...
 ```
@@ -57,6 +58,18 @@ the ID when it starts with `session_` or `https://`, so profile names stay
 unambiguous; otherwise use `--teleport=<id>`. Teleporting needs a claude.ai
 login profile and a clean checkout of the session's repository in `/app`.
 It starts a new session home and cannot be combined with `--resume`.
+
+## Model override
+
+```shell
+bin/ai c work --model sonnet
+c work --model claude-opus-5-5
+```
+
+`--model` passes `claude --model <model>` for one session, taking precedence
+over the profile's model without changing it. Use `bin/ai profile set-model`
+to change the default. It accepts Claude's aliases and full model names and is
+Claude-only.
 
 ## Port forwarding
 
