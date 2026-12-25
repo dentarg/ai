@@ -179,7 +179,7 @@ EOF
 }
 
 usage () {
-  echo "Usage: $(basename "$0") <profile> [--resume <id> [--fork] | --teleport[=<id>]] [--debug[=filter]] | --apikey <key> [...] | --resume <id> [...]"
+  echo "Usage: $(basename "$0") <profile> [--resume <id> [--fork] | --teleport[=<id>]] [--model <model>] [--debug[=filter]] | --apikey <key> [...] | --resume <id> [...]"
   echo
   echo "  <profile>            Use oauth credentials from /settings for the given profile"
   echo "  --apikey <key>       Use the provided Anthropic API key"
@@ -190,6 +190,7 @@ usage () {
   echo "      --fork-session   Alias for --fork."
   echo "      --teleport[=<id>] Continue a claude.ai web session locally; <id> may be a"
   echo "                       session ID or link. Omit it to pick from a list."
+  echo "      --model <model>  Use <model> for this session instead of the profile's."
   echo "  -d, --debug          Pass --debug to claude."
   echo "      --debug=<filter> Pass --debug <filter> to claude (e.g. --debug=api,hooks)."
   echo "      --remote         Enable Claude Code remote control for this session."
@@ -218,6 +219,7 @@ main () {
   local sentry_host
   local tmp
   local -a debug_flag=()
+  local -a model_flag=()
   local -a resume_flag=()
 
   while [[ $# -gt 0 ]]; do
@@ -248,6 +250,14 @@ main () {
       --teleport=*)
         teleport=1
         teleport_id="${1#--teleport=}"
+        shift
+        ;;
+      --model)
+        model_flag=(--model "${2:?--model requires a value}")
+        shift 2
+        ;;
+      --model=*)
+        model_flag=(--model "${1#--model=}")
         shift
         ;;
       -d|--debug)
@@ -426,6 +436,7 @@ main () {
   exec claude \
     --dangerously-skip-permissions \
     "${resume_flag[@]}" \
+    "${model_flag[@]}" \
     "${debug_flag[@]}"
 }
 

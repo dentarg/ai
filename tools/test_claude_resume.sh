@@ -156,6 +156,17 @@ for teleport_args in '--teleport' "--teleport ${teleport_link}" \
   [[ -n "$teleport_id" ]] && expected_args+=("$teleport_id")
   diff -u <(printf '%s\n' "${expected_args[@]}") "$captured_args"
 done
+for model_args in '--model sonnet' '--model=sonnet'; do
+  read -r -a arguments <<< "$model_args"
+  HOME="$home_dir" HISTORY_ROOT="${tmpdir}/launch-history" \
+  SETTINGS_ROOT="$settings_root" CLAUDE_SETTINGS_FILE="$base_settings" \
+  CLAUDE_TEST_SETTINGS="$captured_settings" CLAUDE_TEST_ARGS="$captured_args" \
+  PLUGIN_ROOT="${tmpdir}/plugins" PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
+  PATH="${fake_bin}:$PATH" \
+    bash "$SCRIPT_DIR/claude.sh" alpha "${arguments[@]}"
+  diff -u <(printf '%s\n' --dangerously-skip-permissions --model sonnet) \
+    "$captured_args"
+done
 if (main alpha --teleport --resume "$session_id") >"$tmpdir/teleport-error" 2>&1; then
   echo 'at=fatal msg="Claude accepted --teleport with --resume"' >&2
   exit 1
