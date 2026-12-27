@@ -25,6 +25,8 @@ done
 PROFILE
 source "$HOME/.bash_profile"
 bash "$assets/lima/macos/xcode.sh"
+# Keep Homebrew Ruby available while providing the exact project version.
+bash "$assets/inside_deps/ruby-package.sh" install "$HOME/.rubies/ruby-4.1.0"
 while IFS= read -r package; do
   [[ -n "$package" ]] && npm install -g "$package"
 done < "$assets/inside_deps/npm-packages.txt"

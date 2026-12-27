@@ -25,6 +25,7 @@ COPY inside_deps/workspace.sh \
      inside_deps/brew-packages.txt \
      inside_deps/npm-packages.txt \
      inside_deps/rv-ruby-versions.txt \
+     inside_deps/ruby-package.sh \
      inside_deps/rv-ruby-install.sh \
      inside_deps/ruby-build-versions.txt \
      inside_deps/_brew.sh \

@@ -84,6 +84,13 @@ for version in "${ruby_versions[@]}"; do
   /usr/local/bin/rv run --ruby "$version" --no-install bundle --version
 done
 
+download "https://raw.githubusercontent.com/dentarg/ai/main/inside_deps/ruby-package.sh" \
+  --output "$setup_tmp/ruby-package.sh"
+echo "36624ccf468d2df73403c2d36dde8ec93a25fa5db9201d138627a54f7c0b8c66  $setup_tmp/ruby-package.sh" | sha256sum -c -
+bash "$setup_tmp/ruby-package.sh" install "$(/usr/local/bin/rv ruby dir)/ruby-4.1.0"
+/usr/local/bin/rv run --ruby 4.1.0 --no-install ruby --version
+/usr/local/bin/rv run --ruby 4.1.0 --no-install bundle --version
+
 printf 'at=info event=install_node_tools\n'
 # Claude's hosted image already provides Node 22 and npm.
 # A fixed prefix makes the CLIs available without shell activation.

@@ -76,6 +76,30 @@ bin/setup-vm
 See [virtual machines](virtual-machines.md) for backend requirements and
 lifecycle, and [local models](local-models.md) for GPU setup.
 
+## Ruby 4.1.0
+
+The image workflow builds Ruby once per platform and package revision.
+It publishes relocatable archives as OCI artifacts in the public
+`ghcr.io/dentarg/ai` package. The tags are `ruby-4.1.0-1-linux-amd64`,
+`ruby-4.1.0-1-linux-arm64`, and `ruby-4.1.0-1-macos-arm64`. Linux builds
+use Ubuntu 24.04 runners so the same binaries can run on Ubuntu 24.04
+and 26.04. The macOS build targets Apple silicon on macOS 26.
+
+The image, Linux VM, and Claude cloud install the archive into rv's Ruby
+directory. Check it with `rv run --ruby 4.1.0 --no-install ruby --version`.
+The macOS VM keeps Homebrew Ruby as its default. To use the package there,
+run `export PATH="$HOME/.rubies/ruby-4.1.0/bin:$PATH"`.
+
+[The installer](../inside_deps/ruby-package.sh) pulls anonymously and
+checks the archive against the SHA-256 digest in the registry manifest.
+Only a missing tag triggers a local source build, so a checkout can be
+used before publication. Registry and checksum failures stop provisioning.
+To rebuild a published version, increment `revision` in the installer and
+refresh its SHA-256 in `tools/claude-cloud-setup.sh`. The next image
+workflow run on `main` publishes the new tags. The image build waits for
+both Linux packages. The macOS job runs independently, so its failure
+marks the workflow as failed but does not block image publication.
+
 ## Unreleased rv Rubies
 
 rv only installs Rubies from the latest
@@ -94,8 +118,7 @@ Remove the run ID once the release is out.
 Downloading artifacts requires a GitHub token. `./build_image` passes
 `GH_TOKEN` as a build secret, and the publishing workflow passes its
 `GITHUB_TOKEN`. Without a token, such as in `./build_vm`, unreleased versions
-are skipped with a warning. The Claude cloud setup only lists released
-versions.
+are skipped with a warning. Claude cloud does not use Actions artifacts.
 
 Provisioning changes must cover the container, both VM backends, and
 [Claude cloud setup](cloud-setup.md). See [AGENTS.md](../AGENTS.md) for the

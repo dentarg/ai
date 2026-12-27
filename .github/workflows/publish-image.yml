@@ -17,7 +17,46 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  ruby-linux:
+    if: github.repository == 'dentarg/ai' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps: &publish-ruby
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish missing Ruby package
+        run: bash inside_deps/ruby-package.sh publish
+
+  ruby-macos:
+    if: github.repository == 'dentarg/ai' && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps: *publish-ruby
+
   build:
+    needs:
+      - ruby-linux
     if: github.repository == 'dentarg/ai' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false

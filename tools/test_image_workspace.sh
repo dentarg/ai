@@ -16,6 +16,7 @@ docker run --rm --entrypoint bash "$image" -c '
   node --version
   arbitre --version
   rv run ruby --version
+  rv run --ruby 4.1.0 --no-install ruby -ropenssl -rpsych -e "abort unless RUBY_VERSION == \"4.1.0\""
   sudo -u ai-build env BASH_ENV=/workspace/.bash_profile bash -c '\''
     set -euo pipefail
     [[ $(id -u) != 0 ]]

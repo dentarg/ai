@@ -57,3 +57,5 @@ git clone https://github.com/rbenv/ruby-build.git "$HOME/ruby-build"
 while IFS= read -r version; do
   bash -c 'ruby-build/bin/ruby-build "$1" "$RUBIES_DIR/$1"' _ "$version"
 done < "$ruby_build_versions_file"
+bash "$installers_dir/ruby-package.sh" install "$RUBIES_DIR/ruby-4.1.0"
+bash -c 'rv run --ruby 4.1.0 --no-install ruby --version'
