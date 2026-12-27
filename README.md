@@ -18,7 +18,8 @@ host bridges provide browser control, GitHub operations, and approved
 - **macOS VMs:** Apple Silicon, Lima 2.1+, and full Xcode; build with
   `./build_vm --macos`. This backend is experimental.
 
-See [building and updating](docs/building.md) for full requirements and options.
+See [building and updating](docs/building.md) for full requirements and options,
+including how to [download the prebuilt Ruby binaries](docs/building.md#ruby-410).
 
 ## Quick start
 

@@ -78,12 +78,31 @@ lifecycle, and [local models](local-models.md) for GPU setup.
 
 ## Ruby 4.1.0
 
-The image workflow builds Ruby once per platform and package revision.
-It publishes relocatable archives as OCI artifacts in the public
-`ghcr.io/dentarg/ai` package. The tags are `ruby-4.1.0-1-linux-amd64`,
-`ruby-4.1.0-1-linux-arm64`, and `ruby-4.1.0-1-macos-arm64`. Linux builds
-use Ubuntu 24.04 runners so the same binaries can run on Ubuntu 24.04
-and 26.04. The macOS build targets Apple silicon on macOS 26.
+The [image workflow](../.github/workflows/publish-image.yml) builds Ruby
+once per platform and package revision. It uses [ORAS](https://oras.land/)
+to store each relocatable `ruby.tar.gz` archive as an OCI artifact alongside
+the container images in [GitHub Packages](https://github.com/dentarg/ai/pkgs/container/ai/versions).
+Provisioning downloads the archive automatically with `curl`. For manual
+downloads, use `oras pull` to save `ruby.tar.gz` in the current directory.
+GitHub also displays a generic `docker pull` command, but these tags contain
+Ruby archives and Docker won't extract the file into your directory.
+
+| Package version on GitHub | Download command |
+| --- | --- |
+| [Ubuntu 24.04 and 26.04, AMD64](https://github.com/dentarg/ai/pkgs/container/ai/1851885420?tag=ruby-4.1.0-1-linux-amd64) | `oras pull ghcr.io/dentarg/ai:ruby-4.1.0-1-linux-amd64` |
+| [Ubuntu 24.04 and 26.04, ARM64](https://github.com/dentarg/ai/pkgs/container/ai/1851884194?tag=ruby-4.1.0-1-linux-arm64) | `oras pull ghcr.io/dentarg/ai:ruby-4.1.0-1-linux-arm64` |
+| [macOS 26, Apple silicon](https://github.com/dentarg/ai/pkgs/container/ai/1851912590?tag=ruby-4.1.0-1-macos-arm64) | `oras pull ghcr.io/dentarg/ai:ruby-4.1.0-1-macos-arm64` |
+
+For example, to [pull](https://oras.land/docs/commands/oras_pull/) the
+Apple silicon archive into the current directory and try it locally:
+
+```shell
+brew install oras
+oras pull ghcr.io/dentarg/ai:ruby-4.1.0-1-macos-arm64
+mkdir ruby-4.1.0
+tar -xzf ruby.tar.gz -C ruby-4.1.0
+./ruby-4.1.0/bin/ruby --version
+```
 
 The image, Linux VM, and Claude cloud install the archive into rv's Ruby
 directory. Check it with `rv run --ruby 4.1.0 --no-install ruby --version`.
