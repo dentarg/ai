@@ -111,10 +111,14 @@ class ModelPricing(unittest.TestCase):
                                "ephemeral_1h_input_tokens": 50},
         }
         cases = [
+            (viewer.codex_cost, codex_usage, "gpt-6.3-astra", 0.01296),
+            (viewer.codex_cost, codex_usage, "gpt-5.4-mini", 0.00138),
             (viewer.codex_cost, codex_usage, "gpt-6-astra", 0.0164),
-            (viewer.codex_cost, codex_usage, "gpt-5.6-sol", 0.00656),
+            (viewer.codex_cost, codex_usage, "gpt-5.6-sol", 0.0092),
             (viewer.codex_cost, codex_usage, "gpt-5.6-terra", 0.00368),
             (viewer.codex_cost, codex_usage, "gpt-5.6-luna", 0.000368),
+            (viewer.event_cost, claude_usage, "claude-opus-5-6", 0.00738),
+            (viewer.event_cost, claude_usage, "claude-fable-5-2", 0.01468),
             (viewer.event_cost, claude_usage, "claude-opus-5", 0.009325),
             (viewer.event_cost, claude_usage, "claude-sonnet-5", 0.00373),
             (viewer.event_cost, claude_usage, "claude-fable-5-1", 0.01835),
