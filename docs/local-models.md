@@ -27,9 +27,9 @@ incompatible with krunkit's host-side virglrenderer. They carry compatible Mesa
 libraries in their container image, using the patched Fedora image above as a
 base when appropriate.
 
-Debian sid supplies Chromium without Ubuntu's snap wrapper. Its repository is
-pinned below Ubuntu so installing Chromium cannot upgrade the guest's Mesa and
-other base libraries to Debian versions.
+The Linux image and VM use Debian 13 (trixie) and its security updates for
+Chromium. This avoids Ubuntu's snap wrapper and keeps Chromium compatible
+with Ubuntu's glibc. APT prefers Ubuntu for Mesa and other shared libraries.
 
 ## Models and downloads
 

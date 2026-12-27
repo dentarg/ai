@@ -23,23 +23,26 @@ done < "$packages_file"
 if (( ${#packages[@]} )); then
   apt-get install -y --no-install-recommends "${packages[@]}"
 fi
-download \
-  --output /tmp/debian.asc \
-  https://ftp-master.debian.org/keys/archive-key-12.asc
-gpg --batch --yes --dearmor \
-  --output /usr/share/keyrings/debian-archive.gpg \
-  /tmp/debian.asc
-echo 'deb [signed-by=/usr/share/keyrings/debian-archive.gpg] http://deb.debian.org/debian sid main' \
-  > /etc/apt/sources.list.d/debian-sid.list
-cat > /etc/apt/preferences.d/debian-sid <<'EOF'
+# Sid can require a newer glibc than Ubuntu ships. Use the stable build
+# and its security updates, keeping Ubuntu preferred for shared libraries.
+download --output /usr/share/keyrings/debian-trixie.asc \
+  https://ftp-master.debian.org/keys/archive-key-13.asc
+download --output /usr/share/keyrings/debian-trixie-security.asc \
+  https://ftp-master.debian.org/keys/archive-key-13-security.asc
+rm -f /etc/apt/sources.list.d/debian-sid.list /etc/apt/preferences.d/debian-sid
+cat > /etc/apt/sources.list.d/debian-chromium.list <<'EOF'
+deb [signed-by=/usr/share/keyrings/debian-trixie.asc] https://deb.debian.org/debian trixie main
+deb [signed-by=/usr/share/keyrings/debian-trixie-security.asc] https://deb.debian.org/debian-security trixie-security main
+EOF
+cat > /etc/apt/preferences.d/debian-chromium <<'EOF'
 Package: *
-Pin: release o=Debian, a=unstable
+Pin: release o=Debian, n=trixie*
 Pin-Priority: 100
 
 Package: chromium chromium-common
-Pin: release o=Debian, a=unstable
+Pin: release o=Debian, n=trixie*
 Pin-Priority: 990
 EOF
 apt-get update
 apt-get install -y --no-install-recommends chromium
-rm -rf /var/lib/apt/lists/* /tmp/debian.asc
+rm -rf /var/lib/apt/lists/*
