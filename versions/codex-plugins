@@ -5,4 +5,4 @@
 # <name>    directory name under /opt/codex-plugins/marketplaces
 # <commit>  pinned; refresh with a build command's --update-plugins option
 
-dentarg  https://github.com/dentarg/codex-plugins.git  3f7f9d11be3824c6dee28708d53731016da197dd
+dentarg  https://github.com/dentarg/codex-plugins.git  f13b2c4f2a648e03cf3c59e2dc929143a8fc1ed5
