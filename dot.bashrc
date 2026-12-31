@@ -146,6 +146,7 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
   resume="${CLAUDE_RESUME:-}"
   teleport="${CLAUDE_TELEPORT:-}"
   model="${CLAUDE_MODEL:-}"
+  reuse_login="${CLAUDE_REUSE_LOGIN:-}"
   codex_auto_start="${CODEX_AUTO_START:-}"
   codex_profile="${CODEX_PROFILE:-}"
   codex_resume="${CODEX_RESUME:-}"
@@ -153,7 +154,7 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
   antigravity_profile="${ANTIGRAVITY_PROFILE:-}"
   antigravity_resume="${ANTIGRAVITY_RESUME:-}"
   fork_session="${AI_FORK_SESSION:-}"
-  unset AI_AUTO_LAUNCH CLAUDE_AUTO_START CLAUDE_PROFILE CLAUDE_RESUME CLAUDE_TELEPORT CLAUDE_MODEL CODEX_AUTO_START CODEX_PROFILE CODEX_RESUME AI_FORK_SESSION
+  unset AI_AUTO_LAUNCH CLAUDE_AUTO_START CLAUDE_PROFILE CLAUDE_RESUME CLAUDE_TELEPORT CLAUDE_MODEL CLAUDE_REUSE_LOGIN CODEX_AUTO_START CODEX_PROFILE CODEX_RESUME AI_FORK_SESSION
   unset ANTIGRAVITY_AUTO_START ANTIGRAVITY_PROFILE ANTIGRAVITY_RESUME
 
   if [[ -n "$antigravity_auto_start" || -n "$antigravity_profile" || -n "$antigravity_resume" ]]; then
@@ -180,6 +181,7 @@ if [[ $- == *i* && "$auto_launch_requested" == true ]] && \
       c_args+=("--teleport=$teleport")
     fi
     [[ -n "$model" ]] && c_args+=(--model "$model")
+    [[ "$reuse_login" == 1 ]] && c_args+=(--reuse-login)
     c "${c_args[@]}"
   fi
 fi

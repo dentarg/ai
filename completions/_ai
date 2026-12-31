@@ -47,7 +47,7 @@ _ai_commands_options() {
   commands=(profile models session completion c claude cx codex g antigravity)
   options=(
     --resume --fork --fork-session --teleport --model --ports --udp-ports --vm --keep-vm --gpu --nested-virt
-    --cpus --memory --github --1password --host-browser --remote --fast --help
+    --cpus --memory --github --1password --host-browser --remote --reuse-login --fast --help
     "${(@f)$(_ai_browser_profile_options)}"
     "${(@f)$(_ai_github_profile_options)}"
   )
@@ -65,7 +65,7 @@ _ai_profiles_options() {
     "${(@f)$(_ai_browser_profile_options)}"
     "${(@f)$(_ai_github_profile_options)}"
   )
-  case "$words[2]" in c|claude) options+=(--remote --fast --fork-session --teleport --model) ;; esac
+  case "$words[2]" in c|claude) options+=(--remote --reuse-login --fast --fork-session --teleport --model) ;; esac
   values=("${profiles[@]}" "${options[@]}")
   compadd -V ai-arguments -- "${values[@]}"
 }
@@ -102,6 +102,7 @@ _ai() {
       ;;
     4)
       case "$first:$action" in
+        c:*|claude:*) compadd -- --reuse-login ;;
         profile:remove|profile:set-model|profile:login) _ai_profiles ;;
         models:list) _values agent codex claude ;;
       esac

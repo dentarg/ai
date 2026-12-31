@@ -52,6 +52,10 @@ class ManifestProfiles(unittest.TestCase):
 
 
 class ManifestCache(unittest.TestCase):
+    def test_same_minute_launch_has_the_same_tool_and_timestamp(self):
+        self.assertEqual(viewer.parse_run_dir("2026", "09_Sep", "08_Tue_10-00_2_claude"),
+                         viewer.parse_run_dir("2026", "09_Sep", "08_Tue_10-00_claude"))
+
     def test_restart_reuses_summaries_and_rescans_changed_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "history"

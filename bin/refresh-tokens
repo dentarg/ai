@@ -165,6 +165,7 @@ active_history_credentials() {
 
   while IFS= read -r -d '' file; do
     [[ -f "${file%/*}/.profile" ]] || continue
+    [[ ! -e "${file%/*}/.private-oauth" ]] || continue
     IFS= read -r profile < "${file%/*}/.profile" || true
     [[ -n "$profile" ]] || continue
     [[ -z "$profile_filter" || "$profile" == "$profile_filter" ]] || continue

@@ -64,7 +64,16 @@ history_dir () {
   month=$(date +%m_%b)
   day_time=$(date +%d_%a_%H-%M)
 
-  echo "${HISTORY_ROOT}/${year}/${month}/${day_time}_${tool}"
+  # Reserve a separate home even when two launches share the same minute.
+  local base="${HISTORY_ROOT}/${year}/${month}/${day_time}"
+  local dir="${base}_${tool}" n=1
+  mkdir -p "${base%/*}" || return 1
+  until mkdir -m 700 "$dir" 2>/dev/null; do
+    [[ -d "$dir" ]] || { echo "Cannot create $dir" >&2; return 1; }
+    n=$((n + 1))
+    dir="${base}_${n}_${tool}"
+  done
+  echo "$dir"
 }
 
 # Symlink every plugin baked into the image (see inside_deps/_claude_plugins.sh)
@@ -181,7 +190,8 @@ EOF
 usage () {
   echo "Usage: $(basename "$0") <profile> [--resume <id> [--fork] | --teleport[=<id>]] [--model <model>] [--debug[=filter]] | --apikey <key> [...] | --resume <id> [...]"
   echo
-  echo "  <profile>            Use oauth credentials from /settings for the given profile"
+  echo "  <profile>            Load profile settings and sign in for this session"
+  echo "      --reuse-login    Use the profile's saved OAuth login instead"
   echo "  --apikey <key>       Use the provided Anthropic API key"
   echo "  -r, --resume <id>    Resume a prior session; profile is auto-detected if omitted."
   echo "                       <id> may be a prefix — the matching .jsonl under /history is located"
@@ -214,7 +224,7 @@ main () {
   local settings_claude_home
   local settings_file
   local profile_settings
-  local settings_credentials
+  local reuse_login=0
   local sentry_token
   local sentry_host
   local tmp
@@ -268,6 +278,10 @@ main () {
         debug_flag=(--debug "${1#--debug=}")
         shift
         ;;
+      --reuse-login)
+        reuse_login=1
+        shift
+        ;;
       --remote)
         remote=1
         shift
@@ -315,7 +329,6 @@ main () {
     fi
   else
     settings_claude_home=$(history_dir claude)
-    mkdir -p "$settings_claude_home"
     # Sidecar session name: the host directory.
     # The viewer falls back to this when Claude hasn't generated its own summary.
     if [[ -n "${HOST_DIR:-}" ]]; then
@@ -331,22 +344,26 @@ main () {
     usage
   fi
 
+  if [[ -n "$apikey" ]]; then
+    rm -f "$settings_claude_home/.credentials.json"
+  elif [[ "$reuse_login" == 1 ]]; then
+    install -m 600 "$SETTINGS_ROOT/.credentials.${profile}.json" "$settings_claude_home/.credentials.json"
+    rm -f "$settings_claude_home/.private-oauth"
+  else
+    # Keep this refresh token out of shared profile recovery.
+    touch "$settings_claude_home/.private-oauth"
+    CREDENTIALS_DIR="$settings_claude_home" refresh-tokens --login
+  fi
+
   # Bring up services (postgres, lavinmq, redis) and run bundle install.
   # Don't let a service hiccup block claude from starting.
   start.sh || true
 
-  rm -f "$HOME/.claude/.credentials.json"
   rm -f "$HOME/.claude" # should be a symlink
   rm -f "$HOME/.claude.json"
   rm -f "$HOME/.claude.json.backup"
 
   ln -s "$settings_claude_home" "$HOME/.claude"
-
-  # oauth credentials
-  if [[ -n "$profile" ]]; then
-    settings_credentials=/settings/.credentials.${profile}.json
-    test -f "$settings_credentials" && cp -f "$settings_credentials" "$HOME/.claude/.credentials.json"
-  fi
 
   [[ -f /settings/AGENTS.md ]] && cp -f /settings/AGENTS.md "$HOME/.claude/CLAUDE.md"
 

@@ -26,10 +26,8 @@ bin/ai models refresh
 bin/ai profile list
 ```
 
-Drop per-profile OAuth credentials in `$HOME/ai/settings` as
-`.credentials.<profile>.json`. They get mounted into the container and copied
-into `~/.claude/` when you launch claude with a matching profile. See the
-[OAuth login](#oauth-login) section for how to generate these.
+Claude asks you to [sign in](#oauth-login) at launch. A profile stores
+your settings even if you have no saved login.
 
 Codex profiles are stored as `$HOME/ai/settings/codex_<profile>/auth.json`.
 The unprofiled default remains `$HOME/ai/settings/codex/auth.json`.
@@ -59,17 +57,20 @@ For Sentry tokens and plugin settings, see [agent features](agents.md).
 
 ## OAuth Login
 
-First-time setup to get OAuth credentials.
+Claude Code asks you to open a URL in your browser and paste the code back
+into the terminal before it starts. This also applies to resumes and forks,
+which use the original session directory. The login lives in that directory
+under `~/ai/history`. The launcher excludes it from shared credential recovery.
 
-Claude Code:
+For short sessions, save a profile login once and opt in to reuse at launch.
 
 ```shell
-# inside the container, or via podman run
-refresh-tokens --login
-refresh-tokens --login <profile>
+bin/ai profile login work claude
+bin/ai c work --reuse-login
 ```
 
-This generates an OAuth authorization URL. Open it in your browser, sign in, and paste the code back into the terminal. Credentials are saved to `~/.claude/.credentials.json` (or `.credentials.<profile>.json`).
+This copies `~/ai/settings/.credentials.work.json` into the session.
+The same flag works with `c work --reuse-login` inside the environment.
 
 OpenAI Codex:
 
@@ -92,12 +93,13 @@ For a named profile, `codex_<profile>` replaces the `codex` directory name.
 
 ## Token Refresh
 
-OAuth tokens expire periodically. `bin/ai` refreshes the profile's
-credentials in `~/ai/settings` before each launch, and inside a session
-Claude Code refreshes its own copy when it nears expiry. Sessions do not run
-a refresh daemon: each refresh rotates the token, and extra rotations from
-idle sessions sharing a profile can invalidate each other's copies. Use `l`
-in Claude Code to recover the freshest credentials from session history.
+Claude Code refreshes its own credentials as needed. Refreshing a shared
+token can invalidate another session's copy. Use the default fresh sign-in
+for long-running sessions, especially when using Remote Control from a phone.
+
+With `--reuse-login` and an explicit profile, `bin/ai` checks the saved
+credentials before launch and may prompt again if recovery fails. The
+`l` shell alias copies a shared login from recent history or profile settings.
 
 ```shell
 # one-shot refresh (e.g. before launching a session)

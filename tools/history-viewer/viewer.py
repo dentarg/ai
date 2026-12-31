@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-RUN_DIR_RE = re.compile(r"^(\d{2})_([A-Za-z]{3})_(\d{2})-(\d{2})_(\w+)$")
+RUN_DIR_RE = re.compile(r"^(\d{2})_([A-Za-z]{3})_(\d{2})-(\d{2})_(?:\d+_)?(\w+)$")
 MONTHS = {m: i for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], start=1)}

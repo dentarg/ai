@@ -84,16 +84,24 @@ PATH="${fake_bin}:${REPO_DIR}/bin:${PATH}" \
   "$REPO_DIR/bin/ai" cx alpha >/dev/null
 grep -Fx 'CODEX_PROFILE=alpha' "$PODMAN_ARGS_FILE" >/dev/null
 
-expires_at=$(( $(date +%s) * 1000 + 7200000 ))
-jq -n --argjson expires_at "$expires_at" \
-  '{claudeAiOauth: {expiresAt: $expires_at}}' \
-  > "${ai_dir}/settings/.credentials.alpha.json"
-
+mkdir -p "${ai_dir}/settings/claude_alpha"
+printf '{}\n' > "${ai_dir}/settings/claude_alpha/settings.json"
 HOME="${tmpdir}/home" \
 AI_DIR="$ai_dir" \
 PATH="${fake_bin}:${REPO_DIR}/bin:${PATH}" \
   "$REPO_DIR/bin/ai" c alpha >/dev/null
 assert_label claude
+if HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
+  "$REPO_DIR/bin/ai" c alpha --reuse-login >"$tmpdir/missing-login" 2>&1; then
+  echo 'at=fatal msg="accepted reuse without a saved login"' >&2
+  exit 1
+fi
+grep -F 'ai profile login alpha claude' "$tmpdir/missing-login" >/dev/null
+
+expires_at=$(( $(date +%s) * 1000 + 7200000 ))
+jq -n --argjson expires_at "$expires_at" \
+  '{claudeAiOauth: {expiresAt: $expires_at}}' \
+  > "${ai_dir}/settings/.credentials.alpha.json"
 
 # Each spelling selects the same agent, profile, and resume environment.
 for selector in c claude cx codex g antigravity; do
@@ -133,15 +141,16 @@ assert_teleport 1 --teleport
 assert_teleport session_01Example --teleport=session_01Example
 assert_teleport "$teleport_link" --teleport "$teleport_link"
 HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
-  "$REPO_DIR/bin/ai" c alpha --model sonnet >/dev/null
+  "$REPO_DIR/bin/ai" c alpha --model sonnet --reuse-login >/dev/null
+grep -Fx 'CLAUDE_REUSE_LOGIN=1' "$PODMAN_ARGS_FILE" >/dev/null
 grep -Fx 'CLAUDE_MODEL=sonnet' "$PODMAN_ARGS_FILE" >/dev/null
 grep -Fx 'CLAUDE_PROFILE=alpha' "$PODMAN_ARGS_FILE" >/dev/null
 for arguments in 'cx --teleport' 'c --teleport --resume session-id' \
-  'cx --model sonnet'; do
+  'cx --model sonnet' 'cx --reuse-login'; do
   # shellcheck disable=SC2086
   if HOME="${tmpdir}/home" AI_DIR="$ai_dir" PATH="${fake_bin}:$PATH" \
     "$REPO_DIR/bin/ai" $arguments >/dev/null 2>&1; then
-    echo "at=fatal msg=\"ai accepted invalid teleport\" args=\"${arguments}\"" >&2
+    echo "at=fatal msg=\"ai accepted invalid agent options\" args=\"${arguments}\"" >&2
     exit 1
   fi
 done
@@ -222,11 +231,11 @@ for teleport in 1 session_01Example; do
   diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
 done
 # shellcheck disable=SC2016 # The expression expands in the child shell.
-env AI_AUTO_LAUNCH=1 CLAUDE_AUTO_START=1 CLAUDE_MODEL=sonnet \
+env AI_AUTO_LAUNCH=1 CLAUDE_AUTO_START=1 CLAUDE_MODEL=sonnet CLAUDE_REUSE_LOGIN=1 \
   bash --noprofile --rcfile "$tmpdir/bashrc" -ic \
-  'test -z "${CLAUDE_MODEL:-}" && source "$1"' \
+  'test -z "${CLAUDE_MODEL:-}${CLAUDE_REUSE_LOGIN:-}" && source "$1"' \
   bash "$tmpdir/bashrc" >"$tmpdir/shell-output" 2>&1
-printf '%s\n' --model sonnet > "$tmpdir/expected-args"
+printf '%s\n' --model sonnet --reuse-login > "$tmpdir/expected-args"
 diff -u "$tmpdir/expected-args" "$AGENT_ARGS_FILE"
 printf 'claude\ncodex\nantigravity\nclaude\ncodex\nclaude\nclaude\nclaude\n' > "$tmpdir/expected-calls"
 diff -u "$tmpdir/expected-calls" "$AGENT_CALLS_FILE"

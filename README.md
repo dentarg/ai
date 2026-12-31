@@ -31,13 +31,12 @@ cd ai
 export PATH="$PWD/bin:$PATH"
 ```
 
-With Podman running, download the public image and authenticate a profile:
+With Podman running, download the public image and create a profile:
 
 ```shell
 podman pull ghcr.io/dentarg/ai:latest
 podman tag ghcr.io/dentarg/ai:latest ai:latest
 ai profile create work
-ai profile login work claude
 ```
 
 Launch from the project you want the agent to work on:
@@ -46,6 +45,9 @@ Launch from the project you want the agent to work on:
 cd /path/to/project
 ai c work
 ```
+
+Claude prompts you to sign in before launch. For quick sessions, save a
+login once with `ai profile login work claude`, then use `ai c work --reuse-login`.
 
 For Codex, use `ai profile login work codex` and `ai cx work`. Antigravity
 uses `ai g work` and authenticates on first launch. Exit the shell to remove

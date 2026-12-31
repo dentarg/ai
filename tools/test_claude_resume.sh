@@ -91,23 +91,29 @@ cat > "${fake_bin}/start.sh" <<'EOF'
 #!/bin/sh
 exit 0
 EOF
+cat > "${fake_bin}/refresh-tokens" <<'EOF'
+#!/bin/sh
+[ "$*" = --login ] || exit 1
+[ -z "$FAIL_LOGIN" ] || exit 1
+echo private > "$CREDENTIALS_DIR/.credentials.json"
+EOF
+echo shared > "$settings_root/.credentials.alpha.json"
 cat > "${fake_bin}/claude" <<'EOF'
 #!/bin/sh
 cp "$HOME/.claude/settings.json" "$CLAUDE_TEST_SETTINGS"
 printf '%s\n' "$@" > "$CLAUDE_TEST_ARGS"
 EOF
-chmod +x "${fake_bin}/start.sh" "${fake_bin}/claude"
+chmod +x "${fake_bin}/refresh-tokens" "${fake_bin}/start.sh" "${fake_bin}/claude"
 
-HOME="$home_dir" \
-HISTORY_ROOT="${tmpdir}/launch-history" \
-SETTINGS_ROOT="$settings_root" \
-CLAUDE_SETTINGS_FILE="$base_settings" \
-CLAUDE_TEST_SETTINGS="$captured_settings" \
-CLAUDE_TEST_ARGS="$captured_args" \
-PLUGIN_ROOT="${tmpdir}/plugins" \
-PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
-PATH="${fake_bin}:$PATH" \
-  bash -c 'source "$1"; main alpha' _ "${SCRIPT_DIR}/claude.sh"
+launch_claude () {
+  HOME="$home_dir" HISTORY_ROOT="${tmpdir}/launch-history" \
+  SETTINGS_ROOT="$settings_root" CLAUDE_SETTINGS_FILE="$base_settings" \
+  CLAUDE_TEST_SETTINGS="$captured_settings" CLAUDE_TEST_ARGS="$captured_args" \
+  PLUGIN_ROOT="${tmpdir}/plugins" PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
+  PATH="${fake_bin}:$PATH" bash "$SCRIPT_DIR/claude.sh" "$@"
+}
+
+launch_claude alpha
 assert_equal sonnet "$(jq -r .model "$captured_settings")" \
   "Claude launch did not load profile settings"
 assert_equal xhigh "$(jq -r .effortLevel "$captured_settings")" \
@@ -116,6 +122,22 @@ if grep -Eq '^--(model|effort)$' "$captured_args"; then
   echo 'at=fatal msg="Claude launch arguments override profile settings"' >&2
   exit 1
 fi
+
+first_home=$(readlink "$home_dir/.claude")
+assert_equal private "$(cat "$first_home/.credentials.json")" "expected a fresh login"
+test -f "$first_home/.private-oauth"
+assert_equal shared "$(cat "$settings_root/.credentials.alpha.json")" "profile token changed"
+
+rm "$captured_args"
+if FAIL_LOGIN=1 launch_claude alpha; then
+  echo 'at=fatal msg="Claude launched after failed login"' >&2
+  exit 1
+fi
+test ! -e "$captured_args"
+FAIL_LOGIN=1 launch_claude alpha --reuse-login
+assert_equal shared "$(cat "$home_dir/.claude/.credentials.json")" "expected profile login"
+test ! -e "$home_dir/.claude/.private-oauth"
+assert_equal private "$(cat "$first_home/.credentials.json")" "previous session token changed"
 
 printf '%s\n' alpha > "$run_dir/.profile"
 for fork_flag in '' --fork --fork-session; do
@@ -144,12 +166,7 @@ teleport_link=https://claude.ai/code/session_01Example
 for teleport_args in '--teleport' "--teleport ${teleport_link}" \
   '--teleport=session_01Example'; do
   read -r -a arguments <<< "$teleport_args"
-  HOME="$home_dir" HISTORY_ROOT="${tmpdir}/launch-history" \
-  SETTINGS_ROOT="$settings_root" CLAUDE_SETTINGS_FILE="$base_settings" \
-  CLAUDE_TEST_SETTINGS="$captured_settings" CLAUDE_TEST_ARGS="$captured_args" \
-  PLUGIN_ROOT="${tmpdir}/plugins" PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
-  PATH="${fake_bin}:$PATH" \
-    bash "$SCRIPT_DIR/claude.sh" "${arguments[@]}" alpha
+  launch_claude "${arguments[@]}" alpha
   teleport_id=${teleport_args#--teleport}
   teleport_id=${teleport_id#[ =]}
   expected_args=(--dangerously-skip-permissions --teleport)
@@ -158,12 +175,7 @@ for teleport_args in '--teleport' "--teleport ${teleport_link}" \
 done
 for model_args in '--model sonnet' '--model=sonnet'; do
   read -r -a arguments <<< "$model_args"
-  HOME="$home_dir" HISTORY_ROOT="${tmpdir}/launch-history" \
-  SETTINGS_ROOT="$settings_root" CLAUDE_SETTINGS_FILE="$base_settings" \
-  CLAUDE_TEST_SETTINGS="$captured_settings" CLAUDE_TEST_ARGS="$captured_args" \
-  PLUGIN_ROOT="${tmpdir}/plugins" PLUGIN_BLOCKLIST="${tmpdir}/plugins.blocklist" \
-  PATH="${fake_bin}:$PATH" \
-    bash "$SCRIPT_DIR/claude.sh" alpha "${arguments[@]}"
+  launch_claude alpha "${arguments[@]}"
   diff -u <(printf '%s\n' --dangerously-skip-permissions --model sonnet) \
     "$captured_args"
 done

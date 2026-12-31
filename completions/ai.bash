@@ -34,7 +34,7 @@ _ai_complete() {
     1)
       values="profile models session completion c claude cx codex g antigravity --resume --fork --fork-session --teleport --model --ports --udp-ports --vm
         --keep-vm --gpu --nested-virt --cpus --memory --github --1password
-        --host-browser --remote --fast --help
+        --host-browser --remote --reuse-login --fast --help
         $(_ai_browser_profile_options) $(_ai_github_profile_options)"
       ;;
     2)
@@ -47,7 +47,7 @@ _ai_complete() {
           values="$("$command" profile list 2>/dev/null | awk 'NR > 1 {print $1}')
             --resume --fork --vm --keep-vm --gpu --nested-virt --cpus --memory
             --ports --udp-ports --github --1password --host-browser --help"
-          case "$first" in c|claude) values="$values --remote --fast --fork-session --teleport --model" ;; esac
+          case "$first" in c|claude) values="$values --remote --reuse-login --fast --fork-session --teleport --model" ;; esac
           values="$values $(_ai_browser_profile_options) $(_ai_github_profile_options)"
           ;;
         g|antigravity)
@@ -60,6 +60,7 @@ _ai_complete() {
       ;;
     3)
       case "$first:$action" in
+        c:*|claude:*) values="--reuse-login" ;;
         profile:create) values= ;;
         profile:remove|profile:set-model|profile:login)
           values=$("$command" profile list 2>/dev/null | awk 'NR > 1 {print $1}') ;;

@@ -11,7 +11,8 @@ launcher options.
 
 ```shell
 bin/ai                         # interactive shell
-bin/ai c work                  # Claude Code
+bin/ai c work                  # Claude Code with a fresh sign-in
+bin/ai c work --reuse-login    # use a saved profile login
 bin/ai cx work                 # Codex
 bin/ai g work                  # Antigravity CLI
 bin/ai c work --vm             # Linux VM

@@ -61,6 +61,7 @@ Options:
       --github[=NAME]  Enable a host GitHub profile (default: default)
       --host-browser[=<name>]
                        Launch host Chrome Canary with a persistent profile
+      --reuse-login   Use saved Claude profile credentials instead of signing in
       --remote        Enable Claude Code remote control
       --fast          Enable Claude Code fast mode
   -h, --help          Show this help
@@ -151,6 +152,7 @@ MODEL=""
 PORTS=""
 UDP_PORTS=""
 CODEX_AUTO_START=""
+REUSE_LOGIN=0
 REMOTE=${AI_REMOTE:-}
 FAST=${AI_FAST:-}
 ONEPASSWORD=${AI_1PASSWORD:-}
@@ -276,6 +278,9 @@ while [ $# -gt 0 ]; do
       HOST_BROWSER=1
       HOST_BROWSER_PROFILE=${1#--host-browser=}
       ;;
+    --reuse-login)
+      REUSE_LOGIN=1
+      ;;
     --remote)
       REMOTE=1
       ;;
@@ -315,6 +320,11 @@ fi
 
 if [ -n "$TELEPORT" ] && [ "$AGENT" != claude ]; then
   echo 'at=fatal msg="--teleport requires c or claude"' >&2
+  exit 1
+fi
+
+if [ "$REUSE_LOGIN" -eq 1 ] && [ "$AGENT" != claude ]; then
+  echo 'at=fatal msg="--reuse-login requires c or claude"' >&2
   exit 1
 fi
 
@@ -395,7 +405,11 @@ esac
 PROFILE_ENV=""
 if [ -n "$PROFILE" ]; then
   CRED_FILE="${SETTINGS_DIR}/.credentials.${PROFILE}.json"
-  if [ ! -f "$CRED_FILE" ]; then
+  if [ "$REUSE_LOGIN" -eq 1 ] && [ ! -f "$CRED_FILE" ]; then
+    echo "No saved Claude login. Run ai profile login $PROFILE claude first." >&2
+    exit 1
+  fi
+  if [ ! -f "$CRED_FILE" ] && [ ! -f "$SETTINGS_DIR/claude_${PROFILE}/settings.json" ]; then
     echo "at=fatal msg=\"claude profile not found\" profile=$PROFILE path=$CRED_FILE" >&2
     exit 1
   fi
@@ -857,8 +871,7 @@ RUBY
 
 is_true "$HOST_BROWSER" && start_host_browser
 
-# Keep the shared OAuth token fresh on the host before launching, so every
-# container session reuses it instead of re-authenticating. Silently refresh
+# Only --reuse-login may rotate the shared profile token. Silently refresh
 # via the stored refresh token; only fall back to interactive login when that
 # token is exhausted and the access token is still expired.
 refresh_claude_token() {
@@ -887,7 +900,7 @@ refresh_claude_token() {
   CREDENTIALS_DIR="$SETTINGS_DIR" refresh-tokens --login "$profile"
 }
 
-[ -n "$PROFILE" ] && refresh_claude_token "$PROFILE"
+[ "$REUSE_LOGIN" -eq 1 ] && [ -n "$PROFILE" ] && refresh_claude_token "$PROFILE"
 
 free_host_port() {
   if [ -n "${1:-}" ]; then
@@ -1193,6 +1206,7 @@ run_lima_vm() {
   fi
   [ "$FORK_SESSION" -eq 1 ] && set -- "$@" AI_FORK_SESSION=1
   [ -n "$TELEPORT" ] && set -- "$@" CLAUDE_TELEPORT="$TELEPORT"
+  [ "$REUSE_LOGIN" -eq 1 ] && set -- "$@" CLAUDE_REUSE_LOGIN=1
   [ -n "$MODEL" ] && set -- "$@" CLAUDE_MODEL="$MODEL"
   if [ "$AGENT" = codex ]; then
     set -- "$@" CODEX_AUTO_START=1
@@ -1279,6 +1293,9 @@ if [ "$FORK_SESSION" -eq 1 ]; then
 fi
 if [ -n "$TELEPORT" ]; then
   set -- "$@" --env CLAUDE_TELEPORT="$TELEPORT"
+fi
+if [ "$REUSE_LOGIN" -eq 1 ]; then
+  set -- "$@" --env CLAUDE_REUSE_LOGIN=1
 fi
 if [ -n "$MODEL" ]; then
   set -- "$@" --env CLAUDE_MODEL="$MODEL"

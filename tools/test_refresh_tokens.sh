@@ -54,6 +54,9 @@ write_credentials "$older_session" alpha "$older_expiry" older
 write_credentials "$newer_session" alpha "$newer_expiry" newer
 write_credentials "$other_session" beta "$other_expiry" other
 write_credentials "$expired_session" alpha "$expired" expired
+private_session="${history_dir}/2026/08_Aug/20_Thu_14-00_claude"
+write_credentials "$private_session" alpha "$((newer_expiry + 1000))" private
+touch "$private_session/.private-oauth"
 
 list_output=$(HISTORY_DIR="$history_dir" \
   "$REPO_DIR/bin/refresh-tokens" --list-active)
@@ -89,6 +92,12 @@ HOME="${tmpdir}/home" \
 AI_DIR="$ai_dir" \
 PATH="${fake_bin}:${REPO_DIR}/bin:${PATH}" \
   "$REPO_DIR/bin/ai" c alpha >/dev/null 2>&1
+cmp "${expired_session}/.credentials.json" "${ai_dir}/settings/.credentials.alpha.json"
+
+HOME="${tmpdir}/home" \
+AI_DIR="$ai_dir" \
+PATH="${fake_bin}:${REPO_DIR}/bin:${PATH}" \
+  "$REPO_DIR/bin/ai" c alpha --reuse-login >/dev/null 2>&1
 assert_equal newer \
   "$(jq -r '.claudeAiOauth.accessToken' "${ai_dir}/settings/.credentials.alpha.json")" \
   "bin/ai did not recover expired profile credentials from history"
